@@ -57,6 +57,9 @@ jobs:
           done
           # Regenerate .config with all dependencies resolved
           make olddefconfig
+          # Debug: show DMABUF configs
+          echo "=== DMABUF configs after olddefconfig ==="
+          grep -E "DMABUF|DMA_CMA" .config || echo "NOT FOUND"
 
       - name: Verify critical kernel configs
         run: |

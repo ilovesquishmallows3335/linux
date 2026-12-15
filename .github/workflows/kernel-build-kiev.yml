@@ -54,6 +54,8 @@ jobs:
           for cfg in CONFIG_DMABUF_HEAPS CONFIG_DMABUF_HEAPS_SYSTEM CONFIG_DMABUF_HEAPS_CMA; do
             scripts/config --enable "$cfg" 2>/dev/null || true
           done
+          # Regenerate .config with all dependencies resolved
+          make olddefconfig
 
       - name: Verify critical kernel configs
         run: |

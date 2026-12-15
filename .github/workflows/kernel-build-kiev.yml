@@ -61,6 +61,7 @@ jobs:
             "CONFIG_NFT_MASQ=y"
             "CONFIG_DMABUF_HEAPS=y"
             "CONFIG_DMABUF_HEAPS_SYSTEM=y"
+            "CONFIG_DMABUF_HEAPS_CMA=y"
           )
 
           for config in "${REQUIRED_CONFIGS[@]}"; do

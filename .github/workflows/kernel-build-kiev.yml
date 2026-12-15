@@ -1,0 +1,120 @@
+name: Build Kernel (kiev)
+
+on:
+  push:
+    branches:
+      - 'kiev-dts'
+  pull_request:
+    branches:
+      - 'kiev-dts'
+  workflow_dispatch:
+
+jobs:
+  build-kernel:
+    name: Build Kernel (sm7225-kiev)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout kernel source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y \
+            build-essential bc flex bison libssl-dev libelf-dev \
+            dwarves pahole cpio zstd clang llvm lld \
+            python3 python3-pip
+          pip3 install --user pyyaml
+
+      - name: Set up build environment
+        run: |
+          export ARCH=arm64
+          export CROSS_COMPILE=aarch64-linux-gnu-
+          export KBUILD_BUILD_USER="luma-build"
+          export KBUILD_BUILD_HOST="github-actions"
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+
+      - name: Apply Luma base config
+        run: |
+          make luma_aarch64
+
+      - name: Apply sm7225 config fragment
+        run: |
+          FRAGMENT="arch/arm64/configs/sm7225-luma.fragment"
+          if [ -f "$FRAGMENT" ]; then
+            echo "Applying config fragment: $FRAGMENT"
+            scripts/kconfig/merge_config.sh .config "$FRAGMENT"
+          else
+            echo "::error::Config fragment $FRAGMENT not found"
+            exit 1
+          fi
+
+      - name: Verify critical kernel configs
+        run: |
+          REQUIRED_CONFIGS=(
+            "CONFIG_FUSE_FS=y"
+            "CONFIG_ANDROID_BINDER=y"
+            "CONFIG_ANDROID_BINDERFS=y"
+            "CONFIG_NF_TABLES=y"
+            "CONFIG_NFT_MASQ=y"
+            "CONFIG_DMABUF_HEAPS=y"
+            "CONFIG_DMABUF_HEAPS_SYSTEM=y"
+          )
+
+          for config in "${REQUIRED_CONFIGS[@]}"; do
+            KEY="${config%%=*}"
+            VALUE="${config#*=}"
+            ACTUAL=$(grep "^$KEY=" .config | cut -d'=' -f2)
+            if [ "$ACTUAL" != "$VALUE" ]; then
+              echo "::error::Required config $KEY=$VALUE not set (actual: $ACTUAL)"
+              exit 1
+            fi
+          done
+          echo "All critical kernel configs verified"
+
+      - name: Build kernel
+        run: |
+          make -j$(nproc) Image.gz dtbs modules
+          echo "KERNEL_VERSION=$(make kernelrelease)" >> $GITHUB_ENV
+
+      - name: Build kernel modules package
+        run: |
+          make -j$(nproc) modules_install INSTALL_MOD_PATH=./modinstall
+          tar -czf "kernel-modules-${KERNEL_VERSION}.tar.gz" -C ./modinstall .
+
+      - name: Verify device tree blobs
+        run: |
+          DTB_DIR="arch/arm64/boot/dts"
+          DTB_COUNT=$(find "$DTB_DIR" -name "*.dtb" | wc -l)
+          echo "Built $DTB_COUNT device tree blobs"
+          if [ "$DTB_COUNT" -eq 0 ]; then
+            echo "::error::No device tree blobs built"
+            exit 1
+          fi
+          # Specifically check for kiev dtb
+          if [ ! -f "arch/arm64/boot/dts/qcom/sm7225-kiev.dtb" ]; then
+            echo "::warning::sm7225-kiev.dtb not found in expected location"
+            find "$DTB_DIR" -name "*kiev*" -o -name "*lagoon*"
+          fi
+
+      - name: Package kernel artifacts
+        run: |
+          mkdir -p ./kernel-output
+          cp arch/arm64/boot/Image.gz ./kernel-output/
+          cp arch/arm64/boot/dts/qcom/*.dtb ./kernel-output/ 2>/dev/null || true
+          cp .config ./kernel-output/config-${KERNEL_VERSION}
+          cp ./kernel-modules-${KERNEL_VERSION}.tar.gz ./kernel-output/
+
+      - name: Upload kernel artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-sm7225-kiev-${{ env.KERNEL_VERSION }}
+          path: ./kernel-output/*
+          retention-days: 30
+
+      - name: Print kernel version
+        run: |
+          echo "Kernel version: ${KERNEL_VERSION}"
+          echo "Artifacts uploaded: kernel-sm7225-kiev-${KERNEL_VERSION}"

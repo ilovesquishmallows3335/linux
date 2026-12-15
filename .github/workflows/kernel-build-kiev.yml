@@ -110,6 +110,8 @@ jobs:
 
       - name: Build kernel modules package
         run: |
+          export ARCH=arm64
+          export CROSS_COMPILE=aarch64-linux-gnu-
           make -j$(nproc) modules_install INSTALL_MOD_PATH=./modinstall
           tar -czf "kernel-modules-${KERNEL_VERSION}.tar.gz" -C ./modinstall .
 

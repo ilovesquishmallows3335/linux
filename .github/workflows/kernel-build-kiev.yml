@@ -55,7 +55,7 @@ jobs:
         run: |
           REQUIRED_CONFIGS=(
             "CONFIG_FUSE_FS=y"
-            "CONFIG_ANDROID_BINDER=y"
+            "CONFIG_ANDROID_BINDER_IPC=y"
             "CONFIG_ANDROID_BINDERFS=y"
             "CONFIG_NF_TABLES=y"
             "CONFIG_NFT_MASQ=y"

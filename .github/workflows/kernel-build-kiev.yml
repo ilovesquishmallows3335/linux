@@ -99,18 +99,7 @@ jobs:
 
       - name: Build kernel
         run: |
-          echo "=== Kernel configs before build ==="
-          grep -E "^CONFIG_KERNEL|^CONFIG_DEBUG_INFO" .config | head -20
-          echo "=== Checking arm64 Makefile targets ==="
-          grep -E "^BOOT_TARGETS|^KBUILD_IMAGE|^DEFAULT_KBUILD_IMAGE" arch/arm64/Makefile
-          echo "=== Trying make Image ==="
-          make -j$(nproc) Image || true
-          echo "=== Trying make Image.gz ==="
-          make -j$(nproc) Image.gz || true
-          echo "=== Trying make dtbs ==="
-          make -j$(nproc) dtbs || true
-          echo "=== Trying make modules ==="
-          make -j$(nproc) modules || true
+          make -j$(nproc) Image.gz dtbs modules
           echo "KERNEL_VERSION=$(make kernelrelease)" >> $GITHUB_ENV
 
       - name: Build kernel modules package

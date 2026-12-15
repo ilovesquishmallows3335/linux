@@ -51,7 +51,8 @@ jobs:
             exit 1
           fi
           # Force-enable critical configs that merge_config might miss due to deps
-          for cfg in CONFIG_DMABUF_HEAPS CONFIG_DMABUF_HEAPS_SYSTEM CONFIG_DMABUF_HEAPS_CMA; do
+          # DMABUF_HEAPS_CMA depends on DMA_CMA
+          for cfg in CONFIG_DMABUF_HEAPS CONFIG_DMABUF_HEAPS_SYSTEM CONFIG_DMABUF_HEAPS_CMA CONFIG_DMA_CMA; do
             scripts/config --enable "$cfg" 2>/dev/null || true
           done
           # Regenerate .config with all dependencies resolved

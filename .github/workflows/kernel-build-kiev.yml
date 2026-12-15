@@ -103,9 +103,12 @@ jobs:
           export CROSS_COMPILE=aarch64-linux-gnu-
           echo "=== Checking available targets ==="
           make help | grep -E "Image|dtb|module" | head -20
-          make -j$(nproc) Image dtbs modules
-          echo "=== DTBs after build ==="
-          ls -la arch/arm64/boot/dts/qcom/*.dtb 2>/dev/null | head -20
+          echo "=== Running make dtbs ==="
+          make -j$(nproc) dtbs
+          echo "=== DTBs after make dtbs ==="
+          find arch/arm64/boot/dts -name "*.dtb" 2>/dev/null | head -30
+          echo "=== Running make Image modules ==="
+          make -j$(nproc) Image modules
           echo "KERNEL_VERSION=$(make kernelrelease)" >> $GITHUB_ENV
 
       - name: Build kernel modules package

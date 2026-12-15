@@ -104,6 +104,8 @@ jobs:
           echo "=== Checking available targets ==="
           make help | grep -E "Image|dtb|module" | head -20
           make -j$(nproc) Image dtbs modules
+          echo "=== DTBs after build ==="
+          ls -la arch/arm64/boot/dts/qcom/*.dtb 2>/dev/null | head -20
           echo "KERNEL_VERSION=$(make kernelrelease)" >> $GITHUB_ENV
 
       - name: Build kernel modules package
@@ -113,7 +115,12 @@ jobs:
 
       - name: Verify device tree blobs
         run: |
+          export ARCH=arm64
+          export CROSS_COMPILE=aarch64-linux-gnu-
           DTB_DIR="arch/arm64/boot/dts"
+          echo "=== Checking DTB build output ==="
+          ls -la "$DTB_DIR"/ 2>/dev/null | head -20
+          ls -la "$DTB_DIR"/qcom/ 2>/dev/null | head -20
           DTB_COUNT=$(find "$DTB_DIR" -name "*.dtb" | wc -l)
           echo "Built $DTB_COUNT device tree blobs"
           if [ "$DTB_COUNT" -eq 0 ]; then

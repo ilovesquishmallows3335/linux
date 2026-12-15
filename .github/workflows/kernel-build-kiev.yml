@@ -50,16 +50,28 @@ jobs:
             echo "::error::Config fragment $FRAGMENT not found"
             exit 1
           fi
+          # Debug: show DMABUF configs after merge_config
+          echo "=== DMABUF configs after merge_config ==="
+          grep -E "DMABUF|DMA_CMA" .config || echo "NOT FOUND"
+
           # Force-enable critical configs that merge_config might miss due to deps
-          # DMABUF_HEAPS_CMA depends on DMA_CMA
-          for cfg in CONFIG_DMABUF_HEAPS CONFIG_DMABUF_HEAPS_SYSTEM CONFIG_DMABUF_HEAPS_CMA CONFIG_DMA_CMA; do
+          # DMABUF_HEAPS_CMA depends on DMABUF_HEAPS && DMA_CMA
+          for cfg in CONFIG_DMABUF_HEAPS CONFIG_DMABUF_HEAPS_SYSTEM CONFIG_DMABUF_HEAPS_CMA CONFIG_DMA_CMA CONFIG_DMA_SHARED_BUFFER; do
             scripts/config --enable "$cfg" 2>/dev/null || true
           done
+          # Debug: show after scripts/config --enable
+          echo "=== DMABUF configs after scripts/config --enable ==="
+          grep -E "DMABUF|DMA_CMA|DMA_SHARED_BUFFER" .config || echo "NOT FOUND"
+
           # Regenerate .config with all dependencies resolved
           make olddefconfig
-          # Debug: show DMABUF configs
+          # Debug: show DMABUF configs after olddefconfig
           echo "=== DMABUF configs after olddefconfig ==="
-          grep -E "DMABUF|DMA_CMA" .config || echo "NOT FOUND"
+          grep -E "DMABUF|DMA_CMA|DMA_SHARED_BUFFER" .config || echo "NOT FOUND"
+
+          # Full .config for debugging
+          echo "=== Full .config (DMABUF section) ==="
+          grep -E "^CONFIG_DMA|^CONFIG_DMABUF" .config
 
       - name: Verify critical kernel configs
         run: |

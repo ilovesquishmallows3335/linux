@@ -1,0 +1,490 @@
+// SPDX-License-Identifier: GPL-2.0 OR X11
+/*
+ * Motorola One 5G Ace (kiev) device tree
+ * SoC: Qualcomm SM7225 (Lagoon)
+ */
+
+#include <dt-bindings/interrupt-controller/irq.h>
+#include <dt-bindings/clock/qcom,gcc-sm7225.h>
+#include <dt-bindings/clock/qcom,rpmh.h>
+#include <dt-bindings/soc/qcom,rpmh.h>
+#include <dt-bindings/pinctrl/qcom-pinctrl.h>
+#include <dt-bindings/thermal/qcom-thermal.h>
+
+/dts-v1/;
+
+#include "qcom,sm7225.dtsi"
+#include "qcom,lagoon.dtsi"
+
+/ {
+    model = "Motorola One 5G Ace (kiev)";
+    compatible = "motorola,kiev", "qcom,lagoon", "qcom,sm7225";
+
+    chosen {
+        bootargs = "console=ttyMSM0,115200n8 earlycon=msm_geni_serial,0x1a010000 androidboot.hardware=qcom androidboot.bootdevice=1b400000.ufs firmware_class.path=/vendor/firmware loop.max_part=7";
+        stdout-path = "serial0:115200n8";
+    };
+
+    memory@40000000 {
+        device_type = "memory";
+        reg = <0x0 0x40000000 0x0 0x80000000>;
+    };
+
+    /* Reserved memory for DMA buffers, firmware, etc. */
+    reserved-memory {
+        #address-cells = <2>;
+        #size-cells = <2>;
+        ranges;
+
+        linux_secmem: secmem@80000000 {
+            compatible = "shared-dma-pool";
+            reg = <0x0 0x80000000 0x0 0x2000000>;
+            no-map;
+        };
+
+        adsp_rsc: adsp-rsc@82000000 {
+            compatible = "qcom,adsp-rsc";
+            reg = <0x0 0x82000000 0x0 0x1000000>;
+            no-map;
+        };
+
+        mpu_rsc: mpu-rsc@83000000 {
+            compatible = "qcom,mpu-rsc";
+            reg = <0x0 0x83000000 0x0 0x1000000>;
+            no-map;
+        };
+    };
+
+    /* PMIC */
+    &pmic {
+        status = "okay";
+
+        smps@1000 {
+            regulator-name = "vdd_soc";
+            regulator-min-microvolt = <600000>;
+            regulator-max-microvolt = <1200000>;
+        };
+
+        smps@1001 {
+            regulator-name = "vdd_gpu";
+            regulator-min-microvolt = <600000>;
+            regulator-max-microvolt = <1200000>;
+        };
+
+        ldo@2000 {
+            regulator-name = "vdd_mem";
+            regulator-min-microvolt = <1800000>;
+            regulator-max-microvolt = <1800000>;
+        };
+
+        /* PMIC GPIOs for regulators */
+        gpio@10000 {
+            compatible = "qcom,spmi-gpio";
+            reg = <0x10000>;
+            #gpio-cells = <2>;
+            gpio-controller;
+        };
+    };
+
+    /* TLMM/GPIO */
+    &tlmm {
+        status = "okay";
+
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_default>;
+
+        pinctrl_default: pinctrl-default {
+            /* USB */
+            usb_dp_pins: usb-dp-pins {
+                pins = "gpio10", "gpio11";
+                function = "usb_dp";
+            };
+
+            usb_dm_pins: usb-dm-pins {
+                pins = "gpio12", "gpio13";
+                function = "usb_dm";
+            };
+
+            /* Display */
+            dsi0_pins: dsi0-pins {
+                pins = "gpio14", "gpio15", "gpio16", "gpio17", "gpio18", "gpio19";
+                function = "dsi";
+            };
+
+            /* I2C */
+            i2c1_pins: i2c1-pins {
+                pins = "gpio20", "gpio21";
+                function = "i2c";
+            };
+
+            i2c2_pins: i2c2-pins {
+                pins = "gpio22", "gpio23";
+                function = "i2c";
+            };
+
+            /* SDHCI */
+            sdcc1_pins: sdcc1-pins {
+                pins = "gpio24", "gpio25", "gpio26", "gpio27", "gpio28", "gpio29", "gpio30", "gpio31";
+                function = "sdcc1";
+            };
+
+            /* UFS */
+            ufs_pins: ufs-pins {
+                pins = "gpio32", "gpio33", "gpio34", "gpio35", "gpio36", "gpio37";
+                function = "ufs";
+            };
+
+            /* UART */
+            uart1_pins: uart1-pins {
+                pins = "gpio38", "gpio39";
+                function = "uart";
+            };
+
+            /* Audio */
+            lpass_pins: lpass-pins {
+                pins = "gpio40", "gpio41", "gpio42", "gpio43";
+                function = "lpass";
+            };
+
+            /* SPI */
+            spi1_pins: spi1-pins {
+                pins = "gpio44", "gpio45", "gpio46", "gpio47";
+                function = "spi";
+            };
+
+            /* Modem */
+            modem_pins: modem-pins {
+                pins = "gpio48", "gpio49", "gpio50", "gpio51";
+                function = "modem";
+            };
+
+            /* GPIO keys */
+            gpio_keys_pins: gpio-keys-pins {
+                pins = "gpio52", "gpio53", "gpio54";
+                function = "gpio";
+                bias-pull-up;
+            };
+        };
+    };
+
+    /* USB */
+    &usb_phy {
+        status = "okay";
+        pinctrl-names = "default";
+        pinctrl-0 = <&usb_dp_pins &usb_dm_pins>;
+    };
+
+    &usb3_phy {
+        status = "okay";
+    };
+
+    /* Display */
+    &dpu {
+        status = "okay";
+        pinctrl-names = "default";
+        pinctrl-0 = <&dsi0_pins>;
+        ports {
+            #address-cells = <1>;
+            #size-cells = <0>;
+
+            port@0 {
+                reg = <0>;
+                dpu_out0: endpoint {
+                    remote-endpoint = <&panel_in>;
+                };
+            };
+        };
+    };
+
+    /* Panel - MIPI DSI */
+    panel: panel@0 {
+        compatible = "simple-panel-dsi";
+        #address-cells = <1>;
+        #size-cells = <0>;
+        status = "okay";
+
+        panel@0 {
+            compatible = "sharp,ls070b1sx01";
+            reg = <0>;
+            #address-cells = <1>;
+            #size-cells = <0>;
+            label = "primary";
+
+            width-mm = <70>;
+            height-mm = <140>;
+
+            display-timings {
+                native-mode = <&timing0>;
+                timing0: timing0 {
+                    clock-frequency = <72000000>;
+                    hactive = <1080>;
+                    vactive = <2340>;
+                    hfront-porch = <48>;
+                    hback-porch = <48>;
+                    hsync-len = <8>;
+                    vfront-porch = <8>;
+                    vback-porch = <8>;
+                    vsync-len = <2>;
+                    hsync-active = <0>;
+                    vsync-active = <0>;
+                    de-active = <0>;
+                    pixelclk-active = <0>;
+                };
+            };
+
+            port {
+                panel_in: endpoint {
+                    remote-endpoint = <&dpu_out0>;
+                    data-lanes = <4>;
+                };
+            };
+        };
+    };
+
+    /* Camera */
+    &camx {
+        status = "okay";
+        pinctrl-names = "default";
+        pinctrl-0 = <&cam_pins>;
+
+        cam_pins: cam-pins {
+            /* Camera sensor pins would be defined here */
+        };
+    };
+
+    /* GPU */
+    &gpu {
+        status = "okay";
+    };
+
+    /* eMMC/SD */
+    &sdhci {
+        status = "okay";
+        pinctrl-names = "default";
+        pinctrl-0 = <&sdcc1_pins>;
+        bus-width = <8>;
+        cap-mmc-hw-reset;
+        vmmc-supply = <&rpmh_reg_smpa1>;
+        vqmmc-supply = <&rpmh_reg_smpa2>;
+    };
+
+    &sdhci2 {
+        status = "okay";
+        pinctrl-names = "default";
+        pinctrl-0 = <&sdcc2_pins>;
+        bus-width = <4>;
+        vmmc-supply = <&rpmh_reg_smpa1>;
+        vqmmc-supply = <&rpmh_reg_smpa2>;
+    };
+
+    /* UFS */
+    &ufs {
+        status = "okay";
+        pinctrl-names = "default";
+        pinctrl-0 = <&ufs_pins>;
+    };
+
+    &ufs_phy {
+        status = "okay";
+    };
+
+    /* PCIe */
+    &pcie {
+        status = "okay";
+    };
+
+    /* RTC */
+    &rtc {
+        status = "okay";
+    };
+
+    /* I2C */
+    &i2c1 {
+        status = "okay";
+        pinctrl-names = "default";
+        pinctrl-0 = <&i2c1_pins>;
+        clock-frequency = <400000>;
+    };
+
+    &i2c2 {
+        status = "okay";
+        pinctrl-names = "default";
+        pinctrl-0 = <&i2c2_pins>;
+        clock-frequency = <400000>;
+    };
+
+    &i2c3 {
+        status = "okay";
+        clock-frequency = <400000>;
+    };
+
+    &i2c4 {
+        status = "okay";
+        clock-frequency = <400000>;
+    };
+
+    &i2c5 {
+        status = "okay";
+        clock-frequency = <400000>;
+    };
+
+    &i2c6 {
+        status = "okay";
+        clock-frequency = <400000>;
+    };
+
+    &i2c7 {
+        status = "okay";
+        clock-frequency = <400000>;
+    };
+
+    &i2c8 {
+        status = "okay";
+        clock-frequency = <400000>;
+    };
+
+    /* SPI */
+    &spi1 {
+        status = "okay";
+        pinctrl-names = "default";
+        pinctrl-0 = <&spi1_pins>;
+
+        spi-flash@0 {
+            compatible = "jedec,spi-nor";
+            reg = <0>;
+            spi-max-frequency = <50000000>;
+            #address-cells = <1>;
+            #size-cells = <1>;
+        };
+    };
+
+    /* UART */
+    &serial0 {
+        status = "okay";
+        pinctrl-names = "default";
+        pinctrl-0 = <&uart1_pins>;
+    };
+
+    /* Audio */
+    &lpass {
+        status = "okay";
+        pinctrl-names = "default";
+        pinctrl-0 = <&lpass_pins>;
+    };
+
+    &sound {
+        status = "okay";
+    };
+
+    /* Modem */
+    &modem {
+        status = "okay";
+        pinctrl-names = "default";
+        pinctrl-0 = <&modem_pins>;
+    };
+
+    /* QMI/IPCC */
+    &ipcc {
+        status = "okay";
+    };
+
+    /* SMP2P */
+    &smp2p {
+        status = "okay";
+    };
+
+    /* PDC */
+    &pdc {
+        status = "okay";
+    };
+
+    /* RPMh thermal */
+    &tsens0 {
+        status = "okay";
+    };
+
+    &tsens1 {
+        status = "okay";
+    };
+
+    &tsens2 {
+        status = "okay";
+    };
+
+    /* GPIO Keys */
+    gpio_keys {
+        compatible = "gpio-keys";
+        pinctrl-names = "default";
+        pinctrl-0 = <&gpio_keys_pins>;
+
+        power {
+            label = "Power";
+            gpios = <&tlmm 52 GPIO_ACTIVE_LOW>;
+            linux,code = <116>; /* KEY_POWER */
+            gpio-key,wakeup;
+        };
+
+        volume_up {
+            label = "Volume Up";
+            gpios = <&tlmm 53 GPIO_ACTIVE_LOW>;
+            linux,code = <115>; /* KEY_VOLUMEUP */
+        };
+
+        volume_down {
+            label = "Volume Down";
+            gpios = <&tlmm 54 GPIO_ACTIVE_LOW>;
+            linux,code = <114>; /* KEY_VOLUMEDOWN */
+        };
+    };
+
+    /* LED */
+    leds {
+        compatible = "gpio-leds";
+        status = "disabled";
+
+        red {
+            label = "red";
+            gpios = <&tlmm 55 GPIO_ACTIVE_HIGH>;
+            default-state = "off";
+        };
+
+        green {
+            label = "green";
+            gpios = <&tlmm 56 GPIO_ACTIVE_HIGH>;
+            default-state = "off";
+        };
+
+        blue {
+            label = "blue";
+            gpios = <&tlmm 57 GPIO_ACTIVE_HIGH>;
+            default-state = "off";
+        };
+    };
+
+    /* Vibrator */
+    vibrator {
+        compatible = "gpio-vibrator";
+        gpios = <&tlmm 58 GPIO_ACTIVE_HIGH>;
+        status = "disabled";
+    };
+
+    /* Charger */
+    charger {
+        compatible = "qcom,pmic-charger";
+        interrupt-parent = <&pdc>;
+        interrupts = <GIC_SPI 25 IRQ_TYPE_LEVEL_HIGH>;
+        status = "okay";
+    };
+
+    /* Fuel gauge */
+    fuel_gauge {
+        compatible = "qcom,pmic-fuel-gauge";
+        reg = <0x2>;
+        interrupt-parent = <&pdc>;
+        interrupts = <GIC_SPI 26 IRQ_TYPE_LEVEL_HIGH>;
+        status = "okay";
+    };
+};
+
+/* Include DTBO for dynamic partitions */
+#include "dtbo.img"

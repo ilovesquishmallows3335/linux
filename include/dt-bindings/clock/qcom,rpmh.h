@@ -1,39 +1,89 @@
-/* SPDX-License-Identifier: GPL-2.0 */
-/* Copyright (c) 2018, 2020, The Linux Foundation. All rights reserved. */
+/* SPDX-License-Identifier: GPL-2.0 OR X11 */
+/*
+ * RPMh clock bindings for SM7225
+ */
 
+#ifndef _DT_BINDINGS_CLOCK_QCOM_RPMH_H
+#define _DT_BINDINGS_CLOCK_QCOM_RPMH_H
 
-#ifndef _DT_BINDINGS_CLK_MSM_RPMH_H
-#define _DT_BINDINGS_CLK_MSM_RPMH_H
+/* RPMh clock IDs */
+#define RPMH_CX_CLK				0
+#define RPMH_CXO_CLK			1
+#define RPMH_CXO_A_CLK			2
+#define RPMH_CXO_B_CLK			3
+#define RPMH_GPLL0_CLK			4
+#define RPMH_GPLL0_DIV2_CLK		5
+#define RPMH_GPLL0_DIV4_CLK		6
+#define RPMH_GPLL0_DIV8_CLK		7
+#define RPMH_GPLL1_CLK			8
+#define RPMH_GPLL1_DIV2_CLK		9
+#define RPMH_GPLL1_DIV4_CLK		10
+#define RPMH_GPLL1_DIV8_CLK		11
+#define RPMH_GPLL2_CLK			12
+#define RPMH_GPLL2_DIV2_CLK		13
+#define RPMH_GPLL2_DIV4_CLK		14
+#define RPMH_GPLL2_DIV8_CLK		15
+#define RPMH_GPLL3_CLK			16
+#define RPMH_GPLL3_DIV2_CLK		17
+#define RPMH_GPLL3_DIV4_CLK		18
+#define RPMH_GPLL3_DIV8_CLK		19
+#define RPMH_GPLL4_CLK			20
+#define RPMH_GPLL4_DIV2_CLK		21
+#define RPMH_GPLL4_DIV4_CLK		22
+#define RPMH_GPLL4_DIV8_CLK		23
+#define RPMH_GPLL5_CLK			24
+#define RPMH_GPLL5_DIV2_CLK		25
+#define RPMH_GPLL5_DIV4_CLK		26
+#define RPMH_GPLL5_DIV8_CLK		27
+#define RPMH_GPLL6_CLK			28
+#define RPMH_GPLL6_DIV2_CLK		29
+#define RPMH_GPLL6_DIV4_CLK		30
+#define RPMH_GPLL6_DIV8_CLK		31
+#define RPMH_GPLL7_CLK			32
+#define RPMH_GPLL7_DIV2_CLK		33
+#define RPMH_GPLL7_DIV4_CLK		34
+#define RPMH_GPLL7_DIV8_CLK		35
+#define RPMH_GPLL8_CLK			36
+#define RPMH_GPLL8_DIV2_CLK		37
+#define RPMH_GPLL8_DIV4_CLK		38
+#define RPMH_GPLL8_DIV8_CLK		39
+#define RPMH_GPLL9_CLK			40
+#define RPMH_GPLL9_DIV2_CLK		41
+#define RPMH_GPLL9_DIV4_CLK		42
+#define RPMH_GPLL9_DIV8_CLK		43
+#define RPMH_DPLL0_CLK			44
+#define RPMH_DPLL1_CLK			45
+#define RPMH_DPLL2_CLK			46
+#define RPMH_DPLL3_CLK			47
+#define RPMH_DPLL4_CLK			48
+#define RPMH_DPLL5_CLK			49
+#define RPMH_DPLL6_CLK			50
+#define RPMH_DPLL7_CLK			51
+#define RPMH_DPLL8_CLK			52
+#define RPMH_DPLL9_CLK			53
+#define RPMH_DPLL10_CLK			54
+#define RPMH_DPLL11_CLK			55
+#define RPMH_DPLL12_CLK			56
+#define RPMH_DPLL13_CLK			57
+#define RPMH_DPLL14_CLK			58
+#define RPMH_DPLL15_CLK			59
+#define RPMH_DPLL16_CLK			60
+#define RPMH_DPLL17_CLK			61
+#define RPMH_DPLL18_CLK			62
+#define RPMH_DPLL19_CLK			63
+#define RPMH_DPLL20_CLK			64
+#define RPMH_DPLL21_CLK			65
+#define RPMH_DPLL22_CLK			66
+#define RPMH_DPLL23_CLK			67
+#define RPMH_DPLL24_CLK			68
+#define RPMH_DPLL25_CLK			69
+#define RPMH_DPLL26_CLK			70
+#define RPMH_DPLL27_CLK			71
+#define RPMH_DPLL28_CLK			72
+#define RPMH_DPLL29_CLK			73
+#define RPMH_DPLL30_CLK			74
+#define RPMH_DPLL31_CLK			75
 
-/* RPMh controlled clocks */
-#define RPMH_CXO_CLK				0
-#define RPMH_CXO_CLK_A				1
-#define RPMH_LN_BB_CLK2				2
-#define RPMH_LN_BB_CLK2_A			3
-#define RPMH_LN_BB_CLK3				4
-#define RPMH_LN_BB_CLK3_A			5
-#define RPMH_RF_CLK1				6
-#define RPMH_RF_CLK1_A				7
-#define RPMH_RF_CLK2				8
-#define RPMH_RF_CLK2_A				9
-#define RPMH_RF_CLK3				10
-#define RPMH_RF_CLK3_A				11
-#define RPMH_IPA_CLK				12
-#define RPMH_LN_BB_CLK1				13
-#define RPMH_LN_BB_CLK1_A			14
-#define RPMH_CE_CLK				15
-#define RPMH_QPIC_CLK				16
-#define RPMH_DIV_CLK1				17
-#define RPMH_DIV_CLK1_A				18
-#define RPMH_RF_CLK4				19
-#define RPMH_RF_CLK4_A				20
-#define RPMH_RF_CLK5				21
-#define RPMH_RF_CLK5_A				22
-#define RPMH_PKA_CLK				23
-#define RPMH_HWKM_CLK				24
-#define RPMH_QLINK_CLK				25
-#define RPMH_QLINK_CLK_A			26
-#define RPMH_LN_BB_CLK4				27
-#define RPMH_LN_BB_CLK4_A			28
+#define RPMH_CLK_PROV_NAME			"qcom,rpmh-clk"
 
 #endif

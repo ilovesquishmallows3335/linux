@@ -1,0 +1,274 @@
+// SPDX-License-Identifier: GPL-2.0 OR X11
+/*
+ * Qualcomm SM7225 (Lagoon) SoC device tree include
+ */
+
+#include <dt-bindings/interrupt-controller/irq.h>
+#include <dt-bindings/clock/qcom,gcc-sm7225.h>
+#include <dt-bindings/clock/qcom,rpmh.h>
+#include <dt-bindings/soc/qcom,rpmh.h>
+
+/ {
+    /* CPU definitions */
+    cpus {
+        #address-cells = <2>;
+        #size-cells = <0>;
+
+        cpu0: cpu@0 {
+            compatible = "arm,arm-v8";
+            device_type = "cpu";
+            reg = <0x0 0x0>;
+            enable-method = "psci";
+            clocks = <&gcc GCC_CPU0_CLK>;
+            clock-names = "cpu";
+            cpu-supply = <&rpmh_reg_smpa1>;
+            operating-points-v2 = <&cpu0_opp_table>;
+            #cooling-cells = <2>;
+        };
+
+        cpu1: cpu@1 {
+            compatible = "arm,arm-v8";
+            device_type = "cpu";
+            reg = <0x0 0x1>;
+            enable-method = "psci";
+            clocks = <&gcc GCC_CPU1_CLK>;
+            clock-names = "cpu";
+            cpu-supply = <&rpmh_reg_smpa1>;
+        };
+
+        cpu2: cpu@2 {
+            compatible = "arm,arm-v8";
+            device_type = "cpu";
+            reg = <0x0 0x2>;
+            enable-method = "psci";
+            clocks = <&gcc GCC_CPU2_CLK>;
+            clock-names = "cpu";
+            cpu-supply = <&rpmh_reg_smpa1>;
+        };
+
+        cpu3: cpu@3 {
+            compatible = "arm,arm-v8";
+            device_type = "cpu";
+            reg = <0x0 0x3>;
+            enable-method = "psci";
+            clocks = <&gcc GCC_CPU3_CLK>;
+            clock-names = "cpu";
+            cpu-supply = <&rpmh_reg_smpa1>;
+        };
+
+        cpu4: cpu@100 {
+            compatible = "arm,arm-v8";
+            device_type = "cpu";
+            reg = <0x0 0x100>;
+            enable-method = "psci";
+            clocks = <&gcc GCC_CPU4_CLK>;
+            clock-names = "cpu";
+            cpu-supply = <&rpmh_reg_smpa2>;
+            operating-points-v2 = <&cpu4_opp_table>;
+            #cooling-cells = <2>;
+        };
+
+        cpu5: cpu@101 {
+            compatible = "arm,arm-v8";
+            device_type = "cpu";
+            reg = <0x0 0x101>;
+            enable-method = "psci";
+            clocks = <&gcc GCC_CPU5_CLK>;
+            clock-names = "cpu";
+            cpu-supply = <&rpmh_reg_smpa2>;
+        };
+
+        cpu6: cpu@102 {
+            compatible = "arm,arm-v8";
+            device_type = "cpu";
+            reg = <0x0 0x102>;
+            enable-method = "psci";
+            clocks = <&gcc GCC_CPU6_CLK>;
+            clock-names = "cpu";
+            cpu-supply = <&rpmh_reg_smpa2>;
+        };
+
+        cpu7: cpu@103 {
+            compatible = "arm,arm-v8";
+            device_type = "cpu";
+            reg = <0x0 0x103>;
+            enable-method = "psci";
+            clocks = <&gcc GCC_CPU7_CLK>;
+            clock-names = "cpu";
+            cpu-supply = <&rpmh_reg_smpa2>;
+        };
+
+        cpu0_opp_table: opp-table-0 {
+            compatible = "operating-points-v2";
+            opp-shared;
+        };
+
+        cpu4_opp_table: opp-table-4 {
+            compatible = "operating-points-v2";
+            opp-shared;
+        };
+    };
+
+    psci {
+        compatible = "arm,psci-1.0";
+        method = "smc";
+    };
+
+    timer {
+        compatible = "arm,armv8-timer";
+        interrupts-extended = <&gic GIC_PPI 13 (GIC_CPU_MASK_SIMPLE(8) | IRQ_TYPE_LEVEL_LOW)>,
+                              <&gic GIC_PPI 14 (GIC_CPU_MASK_SIMPLE(8) | IRQ_TYPE_LEVEL_LOW)>,
+                              <&gic GIC_PPI 11 (GIC_CPU_MASK_SIMPLE(8) | IRQ_TYPE_LEVEL_LOW)>,
+                              <&gic GIC_PPI 10 (GIC_CPU_MASK_SIMPLE(8) | IRQ_TYPE_LEVEL_LOW)>;
+        arm,cpu-registers-not-fw-configured;
+    };
+
+    gic: interrupt-controller@17a00000 {
+        compatible = "arm,gic-v3";
+        #interrupt-cells = <3>;
+        #address-cells = <2>;
+        #size-cells = <2>;
+        ranges;
+        interrupt-controller;
+        interrupt-parent = <&gic>;
+        reg = <0x0 0x17a00000 0x0 0x10000>,
+              <0x0 0x17a10000 0x0 0x20000>,
+              <0x0 0x17a40000 0x0 0x20000>,
+              <0x0 0x17a60000 0x0 0x20000>;
+        interrupts = <GIC_PPI 9 (GIC_CPU_MASK_SIMPLE(8) | IRQ_TYPE_LEVEL_HIGH)>;
+        redistributor-stride = <0x20000>;
+    };
+
+    soc: soc@0 {
+        compatible = "simple-bus";
+        #address-cells = <2>;
+        #size-cells = <2>;
+        ranges;
+        dma-ranges = <0x0 0x0 0x0 0x0 0xffffffff>;
+
+        gcc: gcc@1a000000 {
+            compatible = "qcom,gcc-sm7225";
+            reg = <0x0 0x1a000000 0x0 0x100000>;
+            #clock-cells = <1>;
+            #reset-cells = <1>;
+            clocks = <&xo_board>, <&sleep_clk>;
+            clock-names = "xo", "sleep";
+            qcom,clk-prov-name = "qcom,gcc-sm7225";
+        };
+
+        rpmh: rpmh@18200000 {
+            compatible = "qcom,rpmh";
+            reg = <0x0 0x18200000 0x0 0x100000>;
+            #clock-cells = <1>;
+            #power-domain-cells = <0>;
+            #qcom,rpmh-mandate-cells = <1>;
+            clocks = <&gcc GCC_RPMH_CLK>;
+            clock-names = "bus";
+            qcom,rpmh-clk-prov-name = "qcom,rpmh-clk";
+        };
+
+        pdc: interrupt-controller@b220000 {
+            compatible = "qcom,pdc-lagoon";
+            reg = <0x0 0xb220000 0x0 0x10000>;
+            interrupt-controller;
+            #interrupt-cells = <3>;
+            interrupts = <GIC_SPI 0 IRQ_TYPE_LEVEL_HIGH>;
+            interrupt-parent = <&gic>;
+            qcom,wakeirq = <0x2000>;
+        };
+
+        smp2p: smp2p@18300000 {
+            compatible = "qcom,smp2p";
+            reg = <0x0 0x18300000 0x0 0x10000>;
+            qcom,proc-name = "APPS";
+            qcom,send-irq = <0x2000>;
+            qcom,recv-irq = <0x2001>;
+            #mbox-cells = <1>;
+        };
+
+        ipcc: ipcc@408000 {
+            compatible = "qcom,ipcc";
+            reg = <0x0 0x408000 0x0 0x10000>;
+            #mbox-cells = <1>;
+            mbox-names = "ap2modem", "modem2ap";
+            interrupts = <GIC_SPI 1 IRQ_TYPE_LEVEL_HIGH>;
+            interrupt-parent = <&gic>;
+        };
+
+        tcsr: tcsr@1a500000 {
+            compatible = "qcom,tcsr";
+            reg = <0x0 0x1a500000 0x0 0x10000>;
+        };
+
+        iommu: iommu@1b000000 {
+            compatible = "qcom,smmu-v2";
+            reg = <0x0 0x1b000000 0x0 0x10000>;
+            #iommu-cells = <1>;
+            #global-context-cells = <1>;
+            interrupts = <GIC_SPI 2 IRQ_TYPE_LEVEL_HIGH>;
+            interrupt-parent = <&gic>;
+            qcom,smmu-secure = <0x1>;
+            qcom,smmu-stream-match = <0x1>;
+            status = "disabled";
+        };
+
+        rpmh_rsc: rsc@18200000 {
+            compatible = "qcom,rpmh-rsc";
+            reg = <0x0 0x18200000 0x0 0x10000>;
+            qcom,rpmh-rsc-clients = <&apps_rsc>, <&mss_rsc>, <&cdsp_rsc>;
+        };
+
+        apps_rsc: apps-rsc {
+            compatible = "qcom,rpmh-rsc-client";
+            qcom,rpmh-rsc-type = <0>;
+        };
+
+        mss_rsc: mss-rsc {
+            compatible = "qcom,rpmh-rsc-client";
+            qcom,rpmh-rsc-type = <1>;
+        };
+
+        cdsp_rsc: cdsp-rsc {
+            compatible = "qcom,rpmh-rsc-client";
+            qcom,rpmh-rsc-type = <2>;
+        };
+    };
+
+    /* Common fixed clocks */
+    xo_board: xo-board {
+        compatible = "fixed-clock";
+        #clock-cells = <0>;
+        clock-frequency = <19200000>;
+        clock-output-names = "xo";
+    };
+
+    sleep_clk: sleep-clk {
+        compatible = "fixed-clock";
+        #clock-cells = <0>;
+        clock-frequency = <32768>;
+        clock-output-names = "sleep-clk";
+    };
+
+    /* RPMh regulators */
+    rpmh_reg_smpa1: rpmh-reg-smpa1 {
+        compatible = "qcom,rpmh-regulator";
+        regulator-name = "smpa1";
+        regulator-min-microvolt = <600000>;
+        regulator-max-microvolt = <1200000>;
+        regulator-always-on;
+        regulator-boot-on;
+        #power-domain-cells = <0>;
+        qcom,rpmh-regulator = RPMH_REG_SMPA1;
+    };
+
+    rpmh_reg_smpa2: rpmh-reg-smpa2 {
+        compatible = "qcom,rpmh-regulator";
+        regulator-name = "smpa2";
+        regulator-min-microvolt = <600000>;
+        regulator-max-microvolt = <1200000>;
+        regulator-always-on;
+        regulator-boot-on;
+        #power-domain-cells = <0>;
+        qcom,rpmh-regulator = RPMH_REG_SMPA2;
+    };
+};

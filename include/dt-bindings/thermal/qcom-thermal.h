@@ -1,0 +1,60 @@
+/* SPDX-License-Identifier: GPL-2.0 OR X11 */
+/*
+ * Qualcomm thermal sensor bindings
+ */
+
+#ifndef _DT_BINDINGS_QCOM_THERMAL_H
+#define _DT_BINDINGS_QCOM_THERMAL_H
+
+/* Thermal sensor types */
+#define QCOM_TSENS_TYPE_NONE		0
+#define QCOM_TSENS_TYPE_CPU		1
+#define QCOM_TSENS_TYPE_GPU		2
+#define QCOM_TSENS_TYPE_MODEM		3
+#define QCOM_TSENS_TYPE_DDR		4
+#define QCOM_TSENS_TYPE_SKIN		5
+#define QCOM_TSENS_TYPE_AMBIENT		6
+#define QCOM_TSENS_TYPE_BATTERY		7
+#define QCOM_TSENS_TYPE_CHARGER		8
+#define QCOM_TSENS_TYPE_PMIC		9
+#define QCOM_TSENS_TYPE_WLAN		10
+#define QCOM_TSENS_TYPE_BTS		11
+#define QCOM_TSENS_TYPE_CAMERA		12
+#define QCOM_TSENS_TYPE_DISPLAY		13
+#define QCOM_TSENS_TYPE_VPU		14
+#define QCOM_TSENS_TYPE_CUSTOM		15
+
+/* Thermal zones for SM7225 (lagoon) */
+#define QCOM_TSENS_ZONE_CPU0		0
+#define QCOM_TSENS_ZONE_CPU1		1
+#define QCOM_TSENS_ZONE_CPU2		2
+#define QCOM_TSENS_ZONE_CPU3		3
+#define QCOM_TSENS_ZONE_CPU4		4
+#define QCOM_TSENS_ZONE_CPU5		5
+#define QCOM_TSENS_ZONE_CPU6		6
+#define QCOM_TSENS_ZONE_CPU7		7
+#define QCOM_TSENS_ZONE_GPU		8
+#define QCOM_TSENS_ZONE_DDR		9
+#define QCOM_TSENS_ZONE_SKIN		10
+#define QCOM_TSENS_ZONE_AMBIENT		11
+#define QCOM_TSENS_ZONE_BATTERY		12
+#define QCOM_TSENS_ZONE_CHARGER		13
+#define QCOM_TSENS_ZONE_PMIC		14
+#define QCOM_TSENS_ZONE_WLAN		15
+#define QCOM_TSENS_ZONE_BTS		16
+#define QCOM_TSENS_ZONE_CAMERA		17
+#define QCOM_TSENS_ZONE_DISPLAY		18
+#define QCOM_TSENS_ZONE_VPU		19
+
+/* Thermal cooling device types */
+#define QCOM_COOLING_CPU_FREQ		0
+#define QCOM_COOLING_GPU_FREQ		1
+#define QCOM_COOLING_DDR_FREQ		2
+#define QCOM_COOLING_CPU_HOTPLUG	3
+#define QCOM_COOLING_GPU_HOTPLUG	4
+#define QCOM_COOLING_CUSTOM		5
+
+/* Standard thermal macros */
+#define THERMAL_NO_LIMIT		(-1)
+
+#endif

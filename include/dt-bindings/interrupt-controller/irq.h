@@ -1,20 +1,41 @@
-/* SPDX-License-Identifier: GPL-2.0 OR MIT */
+/* SPDX-License-Identifier: GPL-2.0 OR X11 */
 /*
- * This header provides constants for most IRQ bindings.
- *
- * Most IRQ bindings include a flags cell as part of the IRQ specifier.
- * In most cases, the format of the flags cell uses the standard values
- * defined in this header.
+ * Standard IRQ type definitions
  */
 
-#ifndef _DT_BINDINGS_INTERRUPT_CONTROLLER_IRQ_H
-#define _DT_BINDINGS_INTERRUPT_CONTROLLER_IRQ_H
+#ifndef _DT_BINDINGS_IRQ_H
+#define _DT_BINDINGS_IRQ_H
 
-#define IRQ_TYPE_NONE		0
-#define IRQ_TYPE_EDGE_RISING	1
-#define IRQ_TYPE_EDGE_FALLING	2
-#define IRQ_TYPE_EDGE_BOTH	(IRQ_TYPE_EDGE_FALLING | IRQ_TYPE_EDGE_RISING)
-#define IRQ_TYPE_LEVEL_HIGH	4
-#define IRQ_TYPE_LEVEL_LOW	8
+#define IRQ_TYPE_NONE			0x00000000
+#define IRQ_TYPE_EDGE_RISING		0x00000001
+#define IRQ_TYPE_EDGE_FALLING		0x00000002
+#define IRQ_TYPE_EDGE_BOTH		(IRQ_TYPE_EDGE_RISING | IRQ_TYPE_EDGE_FALLING)
+#define IRQ_TYPE_LEVEL_HIGH		0x00000004
+#define IRQ_TYPE_LEVEL_LOW		0x00000008
+#define IRQ_TYPE_LEVEL_MASK		(IRQ_TYPE_LEVEL_HIGH | IRQ_TYPE_LEVEL_LOW)
+#define IRQ_TYPE_SENSE_MASK		0x0000000f
+#define IRQ_TYPE_DEFAULT		IRQ_TYPE_SENSE_MASK
+
+#define IRQ_TYPE_PROBE			0x00000010
+#define IRQ_TYPE_TO_CPU			0x00000020
+#define IRQ_TYPE_TO_DEVICE		0x00000040
+#define IRQ_TYPE_PER_CPU		0x00000080
+#define IRQ_TYPE_CLEAR_MASK		0x000000f0
+
+#define IRQ_TYPE_NOPROBE		0x00000100
+#define IRQ_TYPE_NOAUTOEN		0x00000200
+#define IRQ_TYPE_NOREQUEST		0x00000400
+#define IRQ_TYPE_NOTHREAD		0x00000800
+#define IRQ_TYPE_PERCPU		0x00001000
+#define IRQ_TYPE_DISABLED		0x00002000
+#define IRQ_TYPE_NOMASK		0x00004000
+#define IRQ_TYPE_NOBALANCE		0x00008000
+#define IRQ_TYPE_MULTILINE		0x00010000
+
+/* GIC interrupt types */
+#define GIC_PPI				1
+#define GIC_SPI				0
+#define GIC_CPU_MASK_SIMPLE(x)		((x) << 8)
+#define GIC_CPU_MASK_ALL		0xff00
 
 #endif

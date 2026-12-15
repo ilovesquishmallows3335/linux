@@ -76,7 +76,7 @@ jobs:
 
       - name: Build kernel
         run: |
-          make -j$(nproc) Image.gz dtbs modules
+          make -j$(nproc) Image dtbs modules
           echo "KERNEL_VERSION=$(make kernelrelease)" >> $GITHUB_ENV
 
       - name: Build kernel modules package

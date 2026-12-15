@@ -50,6 +50,10 @@ jobs:
             echo "::error::Config fragment $FRAGMENT not found"
             exit 1
           fi
+          # Force-enable critical configs that merge_config might miss due to deps
+          for cfg in CONFIG_DMABUF_HEAPS CONFIG_DMABUF_HEAPS_SYSTEM CONFIG_DMABUF_HEAPS_CMA; do
+            scripts/config --enable "$cfg" 2>/dev/null || true
+          done
 
       - name: Verify critical kernel configs
         run: |

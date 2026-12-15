@@ -36,9 +36,9 @@ jobs:
           export KBUILD_BUILD_HOST="github-actions"
           sudo apt-get install -y gcc-aarch64-linux-gnu
 
-      - name: Apply Luma base config
+      - name: Apply base defconfig
         run: |
-          make luma_aarch64
+          make defconfig
 
       - name: Apply sm7225 config fragment
         run: |
